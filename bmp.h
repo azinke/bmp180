@@ -35,7 +35,7 @@
 #define MC 0xBC
 #define MD 0xBE
 
-// Device address
+// Device registers address
 #define ID 0xD0
 #define CTRL_MEAS 0xF4
 #define SOFT_RESET 0xE0
