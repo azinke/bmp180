@@ -79,8 +79,8 @@ class BMP180{
 
 		/* private methods */
 		uint8_t _read(uint8_t addr);					// read a byte from the sensor
-		void _readBytes(uint8_t addr, uint8_t data);
-		void _write(uint8_t addr, uint8_t *buffer, uint8_t size);		// write a byte on the sensor
+		void _readBytes(uint8_t addr, uint8_t *buffer, uint8_t size);
+		void _write(uint8_t addr, uint8_t data);		// write a byte on the sensor
 
 		void _readParameters();	// read calibration's parameters from the sensor's eeprom
 		
