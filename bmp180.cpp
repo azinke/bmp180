@@ -28,7 +28,7 @@ uint8_t BMP180::_read(uint8_t addr){
 	Wire.beginTransmission(ADDR >> 1);		// use the 7-bits address
 	Wire.write(addr);
 	Wire.endTransmission(false);
-	Wire.requestFrom(ADDR, 1, true);
+	Wire.requestFrom(ADDR >> 1, 1, true);
 	return Wire.read();
 }
 
