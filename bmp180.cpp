@@ -25,10 +25,10 @@ BMP180::BMP180(){
  *		uint8_t: byte read from the sensor
  */
 uint8_t BMP180::_read(uint8_t addr){
-	Wire.beginTransmission(ADDR >> 1);		// use the 7-bits address
+	Wire.beginTransmission(ADDR);		// use the 7-bits address
 	Wire.write(addr);
 	Wire.endTransmission(false);
-	Wire.requestFrom(ADDR >> 1, 1, true);
+	Wire.requestFrom(ADDR, 1, true);
 	return Wire.read();
 }
 
@@ -41,7 +41,7 @@ uint8_t BMP180::_read(uint8_t addr){
  *	@return: none
  */
 void BMP180::_write(uint8_t addr, uint8_t data){
-	Wire.beginTransmission(ADDR >> 1);
+	Wire.beginTransmission(ADDR);
 	Wire.write(addr);
 	Wire.write(data);
 	Wire.endTransmission(true);

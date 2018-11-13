@@ -19,7 +19,9 @@
 
 // # define DEBUG
 #define WHOAMI 0x55
-#define ADDR 0xEF	// read address
+
+// device 7-bit address
+#define ADDR 0x77
 
 // eeprom starting address
 // only MSB address are defined
