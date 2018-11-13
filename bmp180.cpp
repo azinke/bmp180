@@ -6,7 +6,7 @@
  *	@external-library:
  *		Wire: I2C communication library
  * */
-#include "bmp.h"
+#include "bmp180.h"
 
 /**
  *	@constructor: BMP180
@@ -25,7 +25,7 @@ BMP180::BMP180(){
  *		uint8_t: byte read from the sensor
  */
 uint8_t BMP180::_read(uint8_t addr){
-	Wire.beginTransmission(ADDR);
+	Wire.beginTransmission(ADDR >> 1);		// use the 7-bits address
 	Wire.write(addr);
 	Wire.endTransmission(false);
 	Wire.requestFrom(ADDR, 1, true);
@@ -40,8 +40,8 @@ uint8_t BMP180::_read(uint8_t addr){
  *		data: data (byte) to write
  *	@return: none
  */
-uint8_t BMP180::_read(uint8_t addr){
-	Wire.beginTransmission(ADDR);
+void BMP180::_write(uint8_t addr, uint8_t data){
+	Wire.beginTransmission(ADDR >> 1);
 	Wire.write(addr);
 	Wire.write(data);
 	Wire.endTransmission(true);
@@ -76,6 +76,18 @@ void BMP180::_readParameters(){
 	_param.mc = _read(MC) << 8 + _read(MC + 1);
 	_param.md = _read(MD) << 8 + _read(MD + 1);
 	return;
+}
+
+/**
+ *	@function: isConnected
+ *	@summary: check the wiring error of the sensor
+ *	@parameters: none
+ *	@return:
+ *		bool: true when well wired
+ */
+bool BMP180::isConnected(){
+	if(_read(ID) == WHOAMI) return true;
+	else return false;
 }
 
 
