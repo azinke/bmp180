@@ -62,8 +62,8 @@ class BMP180{
 	public:
 		BMP180();
 		void begin();			// read calibration data out of the module's eeprom
-		float temp();			// read temperature
-		float pressure();		// read pressure
+		float getTemp();			// read temperature
+		float getPressure();		// read pressure
 		float getAltitude();	// get out altitude from the sensor
 		PARAMETERS getParameters();
 		bool reset();			// perform a software reset
