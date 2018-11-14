@@ -47,25 +47,25 @@
 
 // Calibration parameters
 typedef struct {
-	uint16_t ac1;
-	uint16_t ac2;
-	uint16_t ac3;
-	uint16_t ac4;
-	uint16_t ac5;
-	uint16_t ac6;
-	uint16_t b1;
-	uint16_t b2;
-	uint16_t b3;
-	uint16_t b4;
-	uint16_t b5;
-	uint16_t b6;
-	uint16_t b7;
-	uint16_t x1;
-	uint16_t x2;
-	uint16_t x3;
-	uint16_t mb;
-	uint16_t mc;
-	uint16_t md;
+	long ac1;
+	long ac2;
+	long ac3;
+	long ac4;
+	long ac5;
+	long ac6;
+	long b1;
+	long b2;
+	long b3;
+	long b4;
+	long b5;
+	long b6;
+	long b7;
+	long x1;
+	long x2;
+	long x3;
+	long mb;
+	long mc;
+	long md;
 } PARAMETERS;
 
 class BMP180{

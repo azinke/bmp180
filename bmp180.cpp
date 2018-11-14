@@ -256,5 +256,5 @@ float BMP180::getReferencePressure(){
  */
 bool BMP180::configure(uint8_t oss){
 	_oss = oss;
-	// TODO: write the core of the configuration method
+	return true;
 }
