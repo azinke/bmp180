@@ -142,9 +142,9 @@ float BMP180::getTemp(){
 	delay(5);
 	u_temp = _read(OUT_MSB) << 8 + _read(OUT_LSB);
 	
-	int _param.x1 = (u_temp - _param.ac6) * _param.ac5 / 32768;
-	int _param.x2 = (_param.mc * 2048)/(x1 + _param.md);
-	int _param.b5 = _param.x1 + _param.x2;
+	_param.x1 = (u_temp - _param.ac6) * _param.ac5 / 32768;
+	_param.x2 = (_param.mc * 2048)/(_param.x1 + _param.md);
+	_param.b5 = _param.x1 + _param.x2;
 	_temp = (_param.b5 + 8)/16;	// temperature in 0.1 °C
 	return _temp / 10;
 }
