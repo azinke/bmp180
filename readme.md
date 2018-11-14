@@ -6,7 +6,7 @@ This library is intended to simplify the usage of the sensor. With accuracy in m
 
 ## key features
 
-Feautes | Descriptions
+Features | Descriptions
 :-------|:------------
 Pressure range | 300 ... 1100hPa (+9000m ... -500m relating to sea level)
 Supply voltage | 1.8 ... 3.6V (VDD) - 1.62V ... 3.6V (VDDio)
