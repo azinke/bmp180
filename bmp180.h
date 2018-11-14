@@ -55,6 +55,14 @@ typedef struct {
 	uint16_t ac6;
 	uint16_t b1;
 	uint16_t b2;
+	uint16_t b3;
+	uint16_t b4;
+	uint16_t b5;
+	uint16_t b6;
+	uint16_t b7;
+	uint16_t x1;
+	uint16_t x2;
+	uint16_t x3;
 	uint16_t mb;
 	uint16_t mc;
 	uint16_t md;
@@ -65,10 +73,16 @@ class BMP180{
 		BMP180();
 		void begin();			// read calibration data out of the module's eeprom
 		float getTemp();			// read temperature
-		float getPressure();		// read pressure
+		float getPressure();		// read pressure in hPa
 		float getAltitude();	// get out altitude from the sensor
 		PARAMETERS getParameters();
 		bool reset();			// perform a software reset
+		
+		void setReferencePressure(float pressure);		// set pressure reference for altitude computation
+		float getReferencePressure();		//get out the reference pressure
+		float readTemp(uint8_t unit);		// read temperature from memory
+		float readPressure(uint8_t uint);	// read pressure from memory
+
 		
 		// configure oversampling ratio of the pressure measurement
 		bool configure(uint8_t oss);
@@ -76,7 +90,11 @@ class BMP180{
 		bool isConnected();		// check if the sensor is well wired
 
 	private:
-		uint8_t _buffer;		// the definition of this reserve some space in memory for the buffer
+		uint8_t _buffer;		// the definition of this reserve some space in memory for the bufferi
+		float _temp;			// temperature
+		float _pressure;		// pressure
+		float _ref_pressure;	// reference pressure
+		uint8_t _oss;			// pressure oversampling parameter
 		PARAMETERS _param;		// calibration paramters of the sensor
 
 		/* private methods */

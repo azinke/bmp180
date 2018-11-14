@@ -55,6 +55,7 @@ void BMP180::_write(uint8_t addr, uint8_t data){
  */
 void BMP180::begin(){
 	_readParameters();		// read calibration data
+	_oss = 0;
 }
 
 /**
@@ -119,27 +120,94 @@ PARAMETERS BMP180::getParameters(){
 /**
  *	@function: getTemp
  *	@summary: read and compute the temperature data
+ *		Temperature computation procedure:
+ *			UT: uncompensated temperature
+ *			X1 = (UT - AC6) * AC5 / 2^15
+ *			X2 = (MC * 2^11)/(X1 + MD)
+ *			B5 = X1 + X2
+ *			T = (B5 + 8) / 2^4 (temperature in 0.1°C)
+ *			T = T / 10 (temperature in °C)
+ *	@constants:
+ *		2^15 = 32768
+ *		2^11 = 2048
+ *		2^4	 = 16
  *	@parameters: none
  *	@return:
  *		float: computed temperature
  */
 float BMP180::getTemp(){
-	// TODO: write the core of the temperature computation
-	return 0;
+	// u_temp: uncompensated temperature
+	long u_temp = 0;
+	_write(CTRL_MEAS, 0x2E);
+	delay(5);
+	u_temp = _read(OUT_MSB) << 8 + _read(OUT_LSB);
+	
+	int _param.x1 = (u_temp - _param.ac6) * _param.ac5 / 32768;
+	int _param.x2 = (_param.mc * 2048)/(x1 + _param.md);
+	int _param.b5 = _param.x1 + _param.x2;
+	_temp = (_param.b5 + 8)/16;	// temperature in 0.1 °C
+	return _temp / 10;
 }
 
 /**
  *	@function: getPressure
  *	@summary: read and compute the pressure
+ *		Pressure computation procedure:
+ *			UP: uncompensated pressure
+ *			B6 = B5 - 4000
+ *			X1 = (B2 * (B6*B6/2^12))/2^11
+ *			X2 = AC2*B6/2^11
+ *			X3 = X1 + X2
+ *			B3 = (((AC1*4 + X3) << oss) + 2)/4
+ *			X1 = AC3*B6/2^13
+ *			X2 = (B1*(B6*B6/2^12))/2^3
+ *			X3 = ((X1 + X2) + 2)/2^2
+ *			B4 = AC4*(unsigned long)(X3 + 32768)/2^15
+ *			B7 = ((unsigned long)UP - B3) * (50000 >> oss)
+ *			if(B7 < 0x800000000){ p = (B7*2)/B4 }
+ *			else { p = (B7/B4) * 2 }
+ *			X1 = (p /2^8)*(p/2^8)
+ *			X1 = (X1*3038)/2^16
+ *			X2 = (-7357*p)/2^16
+ *			p = p + (X1 + X2 + 3791)/2^4
+ *	@constants:
+ *		2^16 = 65536
+ *		2^15 = 32768
+ *		2^13 = 8192
+ *		2^12 = 4096
+ *		2^11 = 2048
+ *		2^8 = 256
+ *		2^4 = 16
+ *		2^2 = 4
  *	@parameters: none
  *	@return:
  *		float: computed pressure
  */
 float BMP180::getPressure(){
-	// TODO: write the core of the pressure computation
-	return 0;
+	// u_pressure: uncompensated pressure
+	long u_pressure = 0;
+	_write(CTRL_MEAS, 0x34 + (_oss << 6));
+	delay(20);
+	u_pressure = (_read(OUT_MSB) << 16 + _read(OUT_LSB) << 8 \
+				+ _read(OUT_XLSB)) >> (8 - _oss);
+	_param.b6 = _param.b5 - 4000;
+	_param.x1 = (_param.b2 * (_param.b6 * _param.b6/4096))/2048;
+	_param.x2 = (_param.ac2 * _param.b6)/2048;
+	_param.x3 = _param.x1 + _param.x2;
+	_param.b3 = (((_param.ac1*3 + _param.x3) << _oss)+2)/4;
+	_param.x1 = _param.ac3 * _param.b6/8192;
+	_param.x2 = (_param.b1*(_param.b6*_param.b6/4096))/65536;
+	_param.x3 = ((_param.x1+_param.x2)+2)/4;
+	_param.b4 = _param.ac4 * (unsigned long)(_param.x3+32768)/32768;
+	_param.b7 = ((unsigned long)u_pressure - _param.b3)*(50000 >> _oss);
+	if(_param.b7 < 0x80000000) _pressure = (_param.b7*2)/_param.b4;
+	else _pressure = (_param.b7/_param.b4)*2;
+	_param.x1 = (_pressure/256) * (_pressure/256);
+	_param.x1 = (_param.x1 * 3038)/65536;
+	_param.x2 = (-7357 * _pressure)/65536;
+	_pressure = _pressure + (_param.x1 + _param.x2 + 3791)/16;
+	return _pressure;		// pressure in Pa
 }
-
 
 /**
  *	@function: getAltitude
@@ -149,9 +217,31 @@ float BMP180::getPressure(){
  *		float: computed temperature
  */
 float BMP180::getAltitude(){
-	// TODO: write the core to compute the altitude out of the 
-	// pressure
-	return 0;
+	float pressure = getPressure();
+	// altitude in meter
+	return 44330 * (1 - pow(pressure/_ref_pressure, 1/5.255));
+}
+
+/**
+ *	@function: setReferencePressure
+ *	@summary: set the pressure reference for altitude computation
+ *	@parameters:
+ *		pressure: pressure to set as reference
+ *	@return: none
+ */
+void BMP180::setReferencePressure(float pressure){
+	_ref_pressure = pressure;
+}
+
+/**
+ *	@function: getPressureReference
+ *	@summary: get the reference pressure
+ *	@parameters:
+ *		pressure: pressure to set as reference
+ *	@return: none
+ */
+float BMP180::getReferencePressure(){
+	return _ref_pressure;
 }
 
 
@@ -165,5 +255,6 @@ float BMP180::getAltitude(){
  *		bool: true when configuration done with success
  */
 bool BMP180::configure(uint8_t oss){
+	_oss = oss;
 	// TODO: write the core of the configuration method
 }
