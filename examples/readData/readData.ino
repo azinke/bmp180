@@ -9,6 +9,7 @@ void setup(){
 	while(!bmp.isConnected()){
 		Serial.println("sensor not found !");
 	}
+	Serial.println("Connected !");
 }
 
 void loop(){
