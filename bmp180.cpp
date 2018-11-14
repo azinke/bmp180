@@ -14,6 +14,9 @@
 BMP180::BMP180(){
 	// TODO: Check out what could be done during instantiation
 	Wire.begin();
+	#ifdef DEBUG
+	    Serial.println("Init ...");
+	#endif
 }
 
 /**	
@@ -65,17 +68,34 @@ void BMP180::begin(){
  *	@return: none
  */
 void BMP180::_readParameters(){
-	_param.ac1 = _read(AC1) << 8 + _read(AC1 + 1);
-	_param.ac2 = _read(AC2) << 8 + _read(AC2 + 1);
-	_param.ac3 = _read(AC3) << 8 + _read(AC3 + 1);
-	_param.ac4 = _read(AC4) << 8 + _read(AC4 + 1);
-	_param.ac5 = _read(AC5) << 8 + _read(AC5 + 1);
-	_param.ac6 = _read(AC6) << 8 + _read(AC6 + 1);
-	_param.b1 = _read(B1) << 8 + _read(B1 + 1);
-	_param.b2 = _read(B2) << 8 + _read(B2 + 1);
-	_param.mb = _read(MB) << 8 + _read(MB + 1);
-	_param.mc = _read(MC) << 8 + _read(MC + 1);
-	_param.md = _read(MD) << 8 + _read(MD + 1);
+	_param.ac1 = (uint16_t)_read(AC1) << 8 + _read(AC1 + 1);
+	_param.ac2 = (uint16_t)_read(AC2) << 8 + _read(AC2 + 1);
+	_param.ac3 = (uint16_t)_read(AC3) << 8 + _read(AC3 + 1);
+	_param.ac4 = (uint16_t)_read(AC4) << 8 + _read(AC4 + 1);
+	_param.ac5 = (uint16_t)_read(AC5) << 8 + _read(AC5 + 1);
+	_param.ac6 = (uint16_t)_read(AC6) << 8 + _read(AC6 + 1);
+	_param.b1 = (uint16_t)_read(B1) << 8 + _read(B1 + 1);
+	_param.b2 = (uint16_t)_read(B2) << 8 + _read(B2 + 1);
+	_param.mb = (uint16_t)_read(MB) << 8 + _read(MB + 1);
+	_param.mc = (uint16_t)_read(MC) << 8 + _read(MC + 1);
+	_param.md = (uint16_t)_read(MD) << 8 + _read(MD + 1);
+	
+	#ifdef DEBUG
+	    Serial.print("AC1: ");
+	    Serial.println(_param.ac1);
+	    
+	    Serial.print("AC2: ");
+	    Serial.println(_param.ac2);
+	    
+	    Serial.print("AC3: ");
+	    Serial.println(_param.ac3);
+	    
+	    Serial.print("AC4: ");
+	    Serial.println(_param.ac4);
+	    
+	    Serial.print("AC5: ");
+	    Serial.println(_param.ac5);
+	#endif
 	return;
 }
 
@@ -87,7 +107,12 @@ void BMP180::_readParameters(){
  *		bool: true when well wired
  */
 bool BMP180::isConnected(){
-	if(_read(ID) == WHOAMI) return true;
+	if(_read(ID) == WHOAMI){
+	    #ifdef DEBUG
+	        Serial.println("Connected! ...");
+	    #endif
+	    return true;
+    }
 	else return false;
 }
 
@@ -140,7 +165,7 @@ float BMP180::getTemp(){
 	long u_temp = 0;
 	_write(CTRL_MEAS, 0x2E);
 	delay(5);
-	u_temp = _read(OUT_MSB) << 8 + _read(OUT_LSB);
+	u_temp = ((long)_read(OUT_MSB) << 8) + _read(OUT_LSB);
 	
 	_param.x1 = (u_temp - _param.ac6) * _param.ac5 / 32768;
 	_param.x2 = (_param.mc * 2048)/(_param.x1 + _param.md);
@@ -188,17 +213,18 @@ float BMP180::getPressure(){
 	long u_pressure = 0;
 	_write(CTRL_MEAS, 0x34 + (_oss << 6));
 	delay(20);
-	u_pressure = (_read(OUT_MSB) << 16 + _read(OUT_LSB) << 8 \
-				+ _read(OUT_XLSB)) >> (8 - _oss);
+	u_pressure = (((long)_read(OUT_MSB) << 16) + \
+	             (((long)_read(OUT_LSB) << 8) + \
+	             _read(OUT_XLSB))) >> (8 - _oss);
 	_param.b6 = _param.b5 - 4000;
 	_param.x1 = (_param.b2 * (_param.b6 * _param.b6/4096))/2048;
 	_param.x2 = (_param.ac2 * _param.b6)/2048;
 	_param.x3 = _param.x1 + _param.x2;
-	_param.b3 = (((_param.ac1*3 + _param.x3) << _oss)+2)/4;
+	_param.b3 = (((_param.ac1*3 + _param.x3) << _oss) + 2)/4;
 	_param.x1 = _param.ac3 * _param.b6/8192;
 	_param.x2 = (_param.b1*(_param.b6*_param.b6/4096))/65536;
-	_param.x3 = ((_param.x1+_param.x2)+2)/4;
-	_param.b4 = _param.ac4 * (unsigned long)(_param.x3+32768)/32768;
+	_param.x3 = ((_param.x1+_param.x2) + 2)/4;
+	_param.b4 = _param.ac4 * (unsigned long)(_param.x3 + 32768)/32768;
 	_param.b7 = ((unsigned long)u_pressure - _param.b3)*(50000 >> _oss);
 	if(_param.b7 < 0x80000000) _pressure = (_param.b7*2)/_param.b4;
 	else _pressure = (_param.b7/_param.b4)*2;
