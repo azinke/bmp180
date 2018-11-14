@@ -91,3 +91,79 @@ bool BMP180::isConnected(){
 }
 
 
+/**
+ *	@function: reset
+ *	@summary: software reset of the sensor
+ *	@parameters: none
+ *	@return:
+ *		bool: true when reset performed with success
+ */
+bool BMP180::reset(){
+	_write(SOFT_RESET, 0xB6);
+	return true;
+}
+
+
+/**
+ *	@function: getParameters
+ *	@summary: get out the calibration
+ *	@parameters: none
+ *	@return:
+ *		PARAMETERS: calibration data
+ */
+PARAMETERS BMP180::getParameters(){
+	return _param;
+}
+
+
+/**
+ *	@function: getTemp
+ *	@summary: read and compute the temperature data
+ *	@parameters: none
+ *	@return:
+ *		float: computed temperature
+ */
+float BMP180::getTemp(){
+	// TODO: write the core of the temperature computation
+	return 0;
+}
+
+/**
+ *	@function: getPressure
+ *	@summary: read and compute the pressure
+ *	@parameters: none
+ *	@return:
+ *		float: computed pressure
+ */
+float BMP180::getPressure(){
+	// TODO: write the core of the pressure computation
+	return 0;
+}
+
+
+/**
+ *	@function: getAltitude
+ *	@summary: read and compute the altitude out of the pressure
+ *	@parameters: none
+ *	@return:
+ *		float: computed temperature
+ */
+float BMP180::getAltitude(){
+	// TODO: write the core to compute the altitude out of the 
+	// pressure
+	return 0;
+}
+
+
+/**
+ *	@function: configure
+ *	@summary: sensor configuration
+ *			- set sensor's pressure oversampling config
+ *	@parameters:
+ *		oss: oversamping parameter (for pressure)
+ *	@return:
+ *		bool: true when configuration done with success
+ */
+bool BMP180::configure(uint8_t oss){
+	// TODO: write the core of the configuration method
+}
