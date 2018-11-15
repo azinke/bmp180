@@ -17,8 +17,18 @@
 #include <Arduino.h>
 #endif
 
-// # define DEBUG
+# define DEBUG
 #define WHOAMI 0x55
+
+/* Multiple is faster than divide */
+#define BMP180_1_16     ((float) 0.0625)
+#define BMP180_1_256    ((float) 0.00390625)
+#define BMP180_1_2048   ((float) 0.00048828125)
+#define BMP180_1_4096   ((float) 0.000244140625)
+#define BMP180_1_8192   ((float) 0.0001220703125)
+#define BMP180_1_32768  ((float) 0.000030517578125)
+#define BMP180_1_65536  ((float) 0.0000152587890625)
+#define BMP180_1_101325 ((float) 0.00000986923266726)
 
 // device 7-bit address
 #define ADDR 0x77
@@ -47,25 +57,25 @@
 
 // Calibration parameters
 typedef struct {
-	long ac1;
-	long ac2;
-	long ac3;
-	long ac4;
-	long ac5;
-	long ac6;
-	long b1;
-	long b2;
-	long b3;
-	long b4;
-	long b5;
-	long b6;
-	long b7;
-	long x1;
-	long x2;
-	long x3;
-	long mb;
-	long mc;
-	long md;
+	int16_t ac1;
+	int16_t ac2;
+	int16_t ac3;
+	uint16_t ac4;
+	uint16_t ac5;
+	uint16_t ac6;
+	int16_t b1;
+	int16_t b2;
+	int32_t b3;
+	uint32_t b4;
+	int32_t b5;
+	int32_t b6;
+	uint32_t b7;
+	int32_t x1;
+	int32_t x2;
+	int32_t x3;
+	int16_t mb;
+	int16_t mc;
+	int16_t md;
 } PARAMETERS;
 
 class BMP180{

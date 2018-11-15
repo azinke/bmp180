@@ -57,8 +57,8 @@ void BMP180::_write(uint8_t addr, uint8_t data){
  *	@return: none
  */
 void BMP180::begin(){
+	configure(1);			// oss = 1
 	_readParameters();		// read calibration data
-	_oss = 0;
 }
 
 /**
@@ -68,17 +68,17 @@ void BMP180::begin(){
  *	@return: none
  */
 void BMP180::_readParameters(){
-	_param.ac1 = (uint16_t)_read(AC1) << 8 + _read(AC1 + 1);
-	_param.ac2 = (uint16_t)_read(AC2) << 8 + _read(AC2 + 1);
-	_param.ac3 = (uint16_t)_read(AC3) << 8 + _read(AC3 + 1);
-	_param.ac4 = (uint16_t)_read(AC4) << 8 + _read(AC4 + 1);
-	_param.ac5 = (uint16_t)_read(AC5) << 8 + _read(AC5 + 1);
-	_param.ac6 = (uint16_t)_read(AC6) << 8 + _read(AC6 + 1);
-	_param.b1 = (uint16_t)_read(B1) << 8 + _read(B1 + 1);
-	_param.b2 = (uint16_t)_read(B2) << 8 + _read(B2 + 1);
-	_param.mb = (uint16_t)_read(MB) << 8 + _read(MB + 1);
-	_param.mc = (uint16_t)_read(MC) << 8 + _read(MC + 1);
-	_param.md = (uint16_t)_read(MD) << 8 + _read(MD + 1);
+	_param.ac1 = (int16_t)_read(AC1) << 8 | _read(AC1 + 1);
+	_param.ac2 = (int16_t)_read(AC2) << 8 | _read(AC2 + 1);
+	_param.ac3 = (int16_t)_read(AC3) << 8 | _read(AC3 + 1);
+	_param.ac4 = (uint16_t)_read(AC4) << 8 | _read(AC4 + 1);
+	_param.ac5 = (uint16_t)_read(AC5) << 8 | _read(AC5 + 1);
+	_param.ac6 = (uint16_t)_read(AC6) << 8 | _read(AC6 + 1);
+	_param.b1 = (int16_t)_read(B1) << 8 | _read(B1 + 1);
+	_param.b2 = (int16_t)_read(B2) << 8 | _read(B2 + 1);
+	_param.mb = (int16_t)_read(MB) << 8 + _read(MB + 1);
+	_param.mc = (int16_t)_read(MC) << 8 + _read(MC + 1);
+	_param.md = (int16_t)_read(MD) << 8 + _read(MD + 1);
 	
 	#ifdef DEBUG
 	    Serial.print("AC1: ");
@@ -95,6 +95,24 @@ void BMP180::_readParameters(){
 	    
 	    Serial.print("AC5: ");
 	    Serial.println(_param.ac5);
+	    
+		Serial.print("AC6: ");
+	    Serial.println(_param.ac6);
+	    
+		Serial.print("B1: ");
+	    Serial.println(_param.b1);
+
+	    Serial.print("B2: ");
+	    Serial.println(_param.b2);
+		
+	    Serial.print("MB: ");
+	    Serial.println(_param.mb);
+
+	    Serial.print("MC: ");
+	    Serial.println(_param.mc);
+
+	    Serial.print("MD: ");
+	    Serial.println(_param.md);
 	#endif
 	return;
 }
@@ -162,16 +180,17 @@ PARAMETERS BMP180::getParameters(){
  */
 float BMP180::getTemp(){
 	// u_temp: uncompensated temperature
-	long u_temp = 0;
+	uint16_t u_temp = 0;
 	_write(CTRL_MEAS, 0x2E);
 	delay(5);
-	u_temp = ((long)_read(OUT_MSB) << 8) + _read(OUT_LSB);
+	u_temp = _read(OUT_MSB) << 8 + _read(OUT_LSB);
 	
-	_param.x1 = (u_temp - _param.ac6) * _param.ac5 / 32768;
+	_param.x1 = (u_temp - _param.ac6) * _param.ac5 * BMP180_1_32768;
 	_param.x2 = (_param.mc * 2048)/(_param.x1 + _param.md);
 	_param.b5 = _param.x1 + _param.x2;
-	_temp = (_param.b5 + 8)/16;	// temperature in 0.1 °C
-	return _temp / 10;
+	
+	_temp = (_param.b5 + 8)/160.0;	// temperature in 0.1 °C
+	return _temp;
 }
 
 /**
@@ -210,28 +229,28 @@ float BMP180::getTemp(){
  */
 float BMP180::getPressure(){
 	// u_pressure: uncompensated pressure
-	long u_pressure = 0;
+	uint32_t u_pressure = 0;
 	_write(CTRL_MEAS, 0x34 + (_oss << 6));
-	delay(20);
-	u_pressure = (((long)_read(OUT_MSB) << 16) + \
-	             (((long)_read(OUT_LSB) << 8) + \
-	             _read(OUT_XLSB))) >> (8 - _oss);
+	delay(30);
+	u_pressure = (_read(OUT_MSB) << 16 | \
+	             _read(OUT_LSB) << 8 | \
+	             _read(OUT_XLSB)	) >> (8 - (uint8_t)_oss);
 	_param.b6 = _param.b5 - 4000;
-	_param.x1 = (_param.b2 * (_param.b6 * _param.b6/4096))/2048;
-	_param.x2 = (_param.ac2 * _param.b6)/2048;
+	_param.x1 = (_param.b2 * (_param.b6 * _param.b6*BMP180_1_4096))*BMP180_1_2048;
+	_param.x2 = (_param.ac2 * _param.b6)*BMP180_1_2048;
 	_param.x3 = _param.x1 + _param.x2;
-	_param.b3 = (((_param.ac1*3 + _param.x3) << _oss) + 2)/4;
-	_param.x1 = _param.ac3 * _param.b6/8192;
-	_param.x2 = (_param.b1*(_param.b6*_param.b6/4096))/65536;
-	_param.x3 = ((_param.x1+_param.x2) + 2)/4;
-	_param.b4 = _param.ac4 * (unsigned long)(_param.x3 + 32768)/32768;
-	_param.b7 = ((unsigned long)u_pressure - _param.b3)*(50000 >> _oss);
+	_param.b3 = (((_param.ac1*3 + _param.x3) << (uint8_t)_oss) + 2)*0.25;
+	_param.x1 = _param.ac3 * _param.b6*BMP180_1_8192;
+	_param.x2 = (_param.b1*(_param.b6*_param.b6*BMP180_1_4096))*BMP180_1_65536;
+	_param.x3 = ((_param.x1+_param.x2) + 2)*0.25;
+	_param.b4 = _param.ac4 * (uint32_t)(_param.x3 + 32768)/32768;
+	_param.b7 = ((uint32_t)u_pressure - _param.b3)*(50000 >> (uint8_t)_oss);
 	if(_param.b7 < 0x80000000) _pressure = (_param.b7*2)/_param.b4;
 	else _pressure = (_param.b7/_param.b4)*2;
-	_param.x1 = (_pressure/256) * (_pressure/256);
-	_param.x1 = (_param.x1 * 3038)/65536;
-	_param.x2 = (-7357 * _pressure)/65536;
-	_pressure = _pressure + (_param.x1 + _param.x2 + 3791)/16;
+	_param.x1 = ((float)_pressure*BMP180_1_256) * ((float)_pressure*BMP180_1_256);
+	_param.x1 = (_param.x1 * 3038)*BMP180_1_65536;
+	_param.x2 = (-7357 * _pressure)*BMP180_1_65536;
+	_pressure = _pressure + (_param.x1 + _param.x2 + 3791)*BMP180_1_16;
 	return _pressure;		// pressure in Pa
 }
 
@@ -282,5 +301,8 @@ float BMP180::getReferencePressure(){
  */
 bool BMP180::configure(uint8_t oss){
 	_oss = oss;
+	_buffer = _read(CTRL_MEAS);
+	_buffer = (_buffer & (0x3F)) | _oss;
+	_write(CTRL_MEAS, _buffer);
 	return true;
 }
