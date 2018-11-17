@@ -57,25 +57,25 @@
 
 // Calibration parameters
 typedef struct {
-	int16_t ac1;
-	int16_t ac2;
-	int16_t ac3;
-	uint16_t ac4;
-	uint16_t ac5;
-	uint16_t ac6;
-	int16_t b1;
-	int16_t b2;
-	int32_t b3;
-	uint32_t b4;
-	int32_t b5;
-	int32_t b6;
-	uint32_t b7;
-	int32_t x1;
-	int32_t x2;
-	int32_t x3;
-	int16_t mb;
-	int16_t mc;
-	int16_t md;
+	short ac1;
+	short ac2;
+	short ac3;
+	unsigned short ac4;
+	unsigned short ac5;
+	unsigned short ac6;
+	short b1;
+	short b2;
+	long b3;
+	unsigned long b4;
+	long b5;
+	long b6;
+	unsigned long b7;
+	long x1;
+	long x2;
+	long x3;
+	short mb;
+	short mc;
+	short md;
 } PARAMETERS;
 
 class BMP180{
@@ -93,6 +93,9 @@ class BMP180{
 		float readTemp(uint8_t unit);		// read temperature from memory
 		float readPressure(uint8_t uint);	// read pressure from memory
 
+		uint16_t getRawTemp();		// get out raw temperature data
+		uint32_t getRawPressure();	// get out raw pressure data
+
 		
 		// configure oversampling ratio of the pressure measurement
 		bool configure(uint8_t oss);
@@ -100,11 +103,11 @@ class BMP180{
 		bool isConnected();		// check if the sensor is well wired
 
 	private:
-		uint8_t _buffer;		// the definition of this reserve some space in memory for the bufferi
-		float _temp;			// temperature
-		float _pressure;		// pressure
+		uint8_t _buffer;		// the definition of this reserve some space in memory for the buffer
+		long _temp;			// temperature
+		long _pressure;		// pressure
 		float _ref_pressure;	// reference pressure
-		uint8_t _oss;			// pressure oversampling parameter
+		short _oss;			// pressure oversampling parameter
 		PARAMETERS _param;		// calibration paramters of the sensor
 
 		/* private methods */

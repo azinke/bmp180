@@ -57,7 +57,8 @@ void BMP180::_write(uint8_t addr, uint8_t data){
  *	@return: none
  */
 void BMP180::begin(){
-	configure(1);			// oss = 1
+	// configure(1);			// oss = 1
+	_oss = 0;
 	_readParameters();		// read calibration data
 }
 
@@ -68,19 +69,35 @@ void BMP180::begin(){
  *	@return: none
  */
 void BMP180::_readParameters(){
-	_param.ac1 = (int16_t)_read(AC1) << 8 | _read(AC1 + 1);
-	_param.ac2 = (int16_t)_read(AC2) << 8 | _read(AC2 + 1);
-	_param.ac3 = (int16_t)_read(AC3) << 8 | _read(AC3 + 1);
-	_param.ac4 = (uint16_t)_read(AC4) << 8 | _read(AC4 + 1);
-	_param.ac5 = (uint16_t)_read(AC5) << 8 | _read(AC5 + 1);
-	_param.ac6 = (uint16_t)_read(AC6) << 8 | _read(AC6 + 1);
-	_param.b1 = (int16_t)_read(B1) << 8 | _read(B1 + 1);
-	_param.b2 = (int16_t)_read(B2) << 8 | _read(B2 + 1);
-	_param.mb = (int16_t)_read(MB) << 8 + _read(MB + 1);
-	_param.mc = (int16_t)_read(MC) << 8 + _read(MC + 1);
-	_param.md = (int16_t)_read(MD) << 8 + _read(MD + 1);
+	_param.ac1 = (int16_t)(_read(AC1) << 8 | _read(AC1 + 1));
+	_param.ac2 = (int16_t)(_read(AC2) << 8 | _read(AC2 + 1));
+	_param.ac3 = (int16_t)(_read(AC3) << 8 | _read(AC3 + 1));
+	_param.ac4 = (uint16_t)(_read(AC4) << 8 | _read(AC4 + 1));
+	_param.ac5 = (uint16_t)(_read(AC5) << 8 | _read(AC5 + 1));
+	_param.ac6 = (uint16_t)(_read(AC6) << 8 | _read(AC6 + 1));
+	_param.b1 = (int16_t)(_read(B1) << 8 | _read(B1 + 1));
+	_param.b2 = (int16_t)(_read(B2) << 8 | _read(B2 + 1));
+	_param.mb = (int16_t)(_read(MB) << 8 + _read(MB + 1));
+	_param.mc = (int16_t)(_read(MC) << 8 + _read(MC + 1));
+	_param.md = (int16_t)(_read(MD) << 8 + _read(MD + 1));
 	
 	#ifdef DEBUG
+
+		// Datasheet data
+			_param.ac1 = 408;
+			_param.ac2 = -72;
+			_param.ac3 = -14383;
+			_param.ac4 = 32741;
+			_param.ac5 = 32757;
+			_param.ac6 = 23153;
+			_param.b1 = 6190;
+			_param.b2 = 4;
+			_param.mb = -32768;
+			_param.mc = -8711;
+			_param.md = 2868;	
+		// 
+
+
 	    Serial.print("AC1: ");
 	    Serial.println(_param.ac1);
 	    
@@ -180,22 +197,33 @@ PARAMETERS BMP180::getParameters(){
  */
 float BMP180::getTemp(){
 	// u_temp: uncompensated temperature
-	uint16_t u_temp = 0;
+	long u_temp = 0;
 	_write(CTRL_MEAS, 0x2E);
 	delay(5);
-	u_temp = _read(OUT_MSB) << 8 + _read(OUT_LSB);
+	u_temp = ((uint16_t)_read(OUT_MSB) << 8) + (uint16_t)_read(OUT_LSB);
 	
-	_param.x1 = (u_temp - _param.ac6) * _param.ac5 * BMP180_1_32768;
-	_param.x2 = (_param.mc * 2048)/(_param.x1 + _param.md);
-	_param.b5 = _param.x1 + _param.x2;
+	#ifdef DEBUG
+		u_temp = 27898;
+	#endif
 	
-	_temp = (_param.b5 + 8)/160.0;	// temperature in 0.1 °C
-	return _temp;
+	_param.x1 = (long)((u_temp - _param.ac6) * _param.ac5) >> 15;
+	_param.x2 = ((long)_param.mc << 11)/(_param.x1 + _param.md);
+	_param.b5 = (long)(_param.x1 + _param.x2);
+	#ifdef DEBUG
+	Serial.print("X1: ");
+	Serial.println(_param.x1);
+	Serial.print("X2: ");
+	Serial.println(_param.x2);
+	Serial.print("B5: ");
+	Serial.println(_param.b5);
+	#endif	
+	_temp =(long) (_param.b5 + 8) >> 4;	// temperature in 0.1 °C
+	return _temp/10;
 }
 
 /**
  *	@function: getPressure
- *	@summary: read and compute the pressure
+ 	*@summary: read and compute the pressure
  *		Pressure computation procedure:
  *			UP: uncompensated pressure
  *			B6 = B5 - 4000
@@ -229,28 +257,83 @@ float BMP180::getTemp(){
  */
 float BMP180::getPressure(){
 	// u_pressure: uncompensated pressure
-	uint32_t u_pressure = 0;
+	long u_pressure = 0;
 	_write(CTRL_MEAS, 0x34 + (_oss << 6));
 	delay(30);
-	u_pressure = (_read(OUT_MSB) << 16 | \
-	             _read(OUT_LSB) << 8 | \
-	             _read(OUT_XLSB)	) >> (8 - (uint8_t)_oss);
+	u_pressure = ((uint32_t)_read(OUT_MSB) << 16 | \
+	             (uint32_t)_read(OUT_LSB) << 8 | \
+	             (uint32_t)_read(OUT_XLSB)	) >> (8 - (uint8_t)_oss);
+	#ifdef DEBUG
+		u_pressure = 23843;
+	#endif
 	_param.b6 = _param.b5 - 4000;
-	_param.x1 = (_param.b2 * (_param.b6 * _param.b6*BMP180_1_4096))*BMP180_1_2048;
-	_param.x2 = (_param.ac2 * _param.b6)*BMP180_1_2048;
+	#ifdef DEBUG
+	Serial.print("B6: ");
+	Serial.println(_param.b6);
+	#endif	
+	_param.x1 = (_param.b2 * ((_param.b6 * _param.b6) >> 12)) >> 11;
+	#ifdef DEBUG
+	Serial.print("X1: ");
+	Serial.println(_param.x1);
+	#endif	
+	_param.x2 = (_param.ac2 * _param.b6) >> 11;
+	#ifdef DEBUG
+	Serial.print("X2: ");
+	Serial.println(_param.x2);
+	#endif	
 	_param.x3 = _param.x1 + _param.x2;
-	_param.b3 = (((_param.ac1*3 + _param.x3) << (uint8_t)_oss) + 2)*0.25;
-	_param.x1 = _param.ac3 * _param.b6*BMP180_1_8192;
-	_param.x2 = (_param.b1*(_param.b6*_param.b6*BMP180_1_4096))*BMP180_1_65536;
-	_param.x3 = ((_param.x1+_param.x2) + 2)*0.25;
-	_param.b4 = _param.ac4 * (uint32_t)(_param.x3 + 32768)/32768;
-	_param.b7 = ((uint32_t)u_pressure - _param.b3)*(50000 >> (uint8_t)_oss);
-	if(_param.b7 < 0x80000000) _pressure = (_param.b7*2)/_param.b4;
-	else _pressure = (_param.b7/_param.b4)*2;
-	_param.x1 = ((float)_pressure*BMP180_1_256) * ((float)_pressure*BMP180_1_256);
-	_param.x1 = (_param.x1 * 3038)*BMP180_1_65536;
-	_param.x2 = (-7357 * _pressure)*BMP180_1_65536;
-	_pressure = _pressure + (_param.x1 + _param.x2 + 3791)*BMP180_1_16;
+	#ifdef DEBUG
+	Serial.print("X3: ");
+	Serial.println(_param.x3);
+	#endif	
+	_param.b3 = (((_param.ac1 * 4 + _param.x3) << _oss) + 2) >> 2;
+	#ifdef DEBUG
+	Serial.print("B3: ");
+	Serial.println(_param.b3);
+	#endif	
+	_param.x1 = (_param.ac3 * _param.b6) >> 13;
+	#ifdef DEBUG
+	Serial.print("X1: ");
+	Serial.println(_param.x1);
+	#endif	
+	_param.x2 = (_param.b1*((_param.b6*_param.b6) >> 12)) >> 16;
+	#ifdef DEBUG
+	Serial.print("X2: ");
+	Serial.println(_param.x2);
+	#endif	
+	_param.x3 = ((_param.x1+_param.x2) + 2) >> 2;
+	#ifdef DEBUG
+	Serial.print("X3: ");
+	Serial.println(_param.x3);
+	#endif	
+	_param.b4 = (_param.ac4 * (unsigned long)(_param.x3 + 32768)) >> 15;
+	#ifdef DEBUG
+	Serial.print("B4: ");
+	Serial.println(_param.b4);
+	#endif	
+	_param.b7 = ((unsigned long)u_pressure - _param.b3)*(50000 >> _oss);
+	#ifdef DEBUG
+	Serial.print("B7: ");
+	Serial.println(_param.b7);
+	#endif	
+	if(_param.b7 < 0x80000000) _pressure = (_param.b7 << 1)/_param.b4;
+	else _pressure = (_param.b7/_param.b4) << 1;
+	_param.x1 = (_pressure >> 8) * (_pressure >> 8);
+	#ifdef DEBUG
+	Serial.print("X1: ");
+	Serial.println(_param.x1);
+	#endif	
+	_param.x1 = (_param.x1 * 3038) >> 16;
+	#ifdef DEBUG
+	Serial.print("X1: ");
+	Serial.println(_param.x1);
+	#endif	
+	_param.x2 = (-7357 * _pressure) >> 16;
+	#ifdef DEBUG
+	Serial.print("X2: ");
+	Serial.println(_param.x2);
+	#endif	
+	_pressure = _pressure + ((_param.x1 + _param.x2 + 3791) >> 4);
 	return _pressure;		// pressure in Pa
 }
 
