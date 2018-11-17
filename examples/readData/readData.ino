@@ -13,12 +13,13 @@ void setup(){
 }
 
 void loop(){
-	Serial.print("Pressure: ");
-	Serial.print(bmp.getPressure());
-	Serial.println(" Pa");
-	Serial.print("Temperature: ");
+	Serial.print("Temperature (raw): ");
 	Serial.print(bmp.getTemp());
 	Serial.println(" °C");
+	
+	Serial.print("Pressure (raw): ");
+	Serial.print(bmp.getPressure());
+	Serial.println(" Pa");
 	Serial.println();	
 	delay(200);
 }
