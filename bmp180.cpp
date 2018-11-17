@@ -69,67 +69,65 @@ void BMP180::begin(){
  *	@return: none
  */
 void BMP180::_readParameters(){
-	_param.ac1 = (int16_t)(_read(AC1) << 8 | _read(AC1 + 1));
-	_param.ac2 = (int16_t)(_read(AC2) << 8 | _read(AC2 + 1));
-	_param.ac3 = (int16_t)(_read(AC3) << 8 | _read(AC3 + 1));
-	_param.ac4 = (uint16_t)(_read(AC4) << 8 | _read(AC4 + 1));
-	_param.ac5 = (uint16_t)(_read(AC5) << 8 | _read(AC5 + 1));
-	_param.ac6 = (uint16_t)(_read(AC6) << 8 | _read(AC6 + 1));
-	_param.b1 = (int16_t)(_read(B1) << 8 | _read(B1 + 1));
-	_param.b2 = (int16_t)(_read(B2) << 8 | _read(B2 + 1));
-	_param.mb = (int16_t)(_read(MB) << 8 + _read(MB + 1));
-	_param.mc = (int16_t)(_read(MC) << 8 + _read(MC + 1));
-	_param.md = (int16_t)(_read(MD) << 8 + _read(MD + 1));
+	_param.ac1 = (short)((uint16_t)_read(AC1) << 8 | _read(AC1 + 1));
+	_param.ac2 = (short)((uint16_t)_read(AC2) << 8 | _read(AC2 + 1));
+	_param.ac3 = (short)((uint16_t)_read(AC3) << 8 | _read(AC3 + 1));
+	_param.ac4 = (unsigned short)((uint16_t)_read(AC4) << 8 | _read(AC4 + 1));
+	_param.ac5 = (unsigned short)((uint16_t)_read(AC5) << 8 | _read(AC5 + 1));
+	_param.ac6 = (unsigned short)((uint16_t)_read(AC6) << 8 | _read(AC6 + 1));
+	_param.b1 = (short)((uint16_t)_read(B1) << 8 | _read(B1 + 1));
+	_param.b2 = (short)((uint16_t)_read(B2) << 8 | _read(B2 + 1));
+	_param.mb = (short)((uint16_t)_read(MB) << 8 | _read(MB + 1));
+	_param.mc = (short)((uint16_t)_read(MC) << 8 | _read(MC + 1));
+	_param.md = (short)((uint16_t)_read(MD) << 8 | _read(MD + 1));
 	
 	#ifdef DEBUG
+	// Datasheet data
+	_param.ac1 = 408;
+	_param.ac2 = -72;
+	_param.ac3 = -14383;
+	_param.ac4 = 32741;
+	_param.ac5 = 32757;
+	_param.ac6 = 23153;
+	_param.b1 = 6190;
+	_param.b2 = 4;
+	_param.mb = -32768;
+	_param.mc = -8711;
+	_param.md = 2868;	
+	// 
 
-		// Datasheet data
-			_param.ac1 = 408;
-			_param.ac2 = -72;
-			_param.ac3 = -14383;
-			_param.ac4 = 32741;
-			_param.ac5 = 32757;
-			_param.ac6 = 23153;
-			_param.b1 = 6190;
-			_param.b2 = 4;
-			_param.mb = -32768;
-			_param.mc = -8711;
-			_param.md = 2868;	
-		// 
+    Serial.print("AC1: ");
+    Serial.println(_param.ac1);
+    
+    Serial.print("AC2: ");
+    Serial.println(_param.ac2);
+	    
+    Serial.print("AC3: ");
+    Serial.println(_param.ac3);
+    
+    Serial.print("AC4: ");
+    Serial.println(_param.ac4);
+	    
+    Serial.print("AC5: ");
+    Serial.println(_param.ac5);
+	    
+	Serial.print("AC6: ");
+    Serial.println(_param.ac6);
+	    
+	Serial.print("B1: ");
+    Serial.println(_param.b1);
 
-
-	    Serial.print("AC1: ");
-	    Serial.println(_param.ac1);
-	    
-	    Serial.print("AC2: ");
-	    Serial.println(_param.ac2);
-	    
-	    Serial.print("AC3: ");
-	    Serial.println(_param.ac3);
-	    
-	    Serial.print("AC4: ");
-	    Serial.println(_param.ac4);
-	    
-	    Serial.print("AC5: ");
-	    Serial.println(_param.ac5);
-	    
-		Serial.print("AC6: ");
-	    Serial.println(_param.ac6);
-	    
-		Serial.print("B1: ");
-	    Serial.println(_param.b1);
-
-	    Serial.print("B2: ");
-	    Serial.println(_param.b2);
+    Serial.print("B2: ");
+    Serial.println(_param.b2);
 		
-	    Serial.print("MB: ");
-	    Serial.println(_param.mb);
+    Serial.print("MB: ");
+    Serial.println(_param.mb);
 
-	    Serial.print("MC: ");
-	    Serial.println(_param.mc);
+    Serial.print("MC: ");
+    Serial.println(_param.mc);
 
-	    Serial.print("MD: ");
-	    Serial.println(_param.md);
+    Serial.print("MD: ");
+    Serial.println(_param.md);
 	#endif
 	return;
 }
@@ -176,6 +174,41 @@ PARAMETERS BMP180::getParameters(){
 	return _param;
 }
 
+/**
+ *	@function: getRawTemp
+ *	@summary: get out raw temperature data
+ *	@parameters: none
+ *	@return:
+ *		long: raw temperature data
+ */
+long BMP180::getRawTemp(){
+	// u_temp: uncompensated temperature
+	long u_temp = 0;
+	_write(CTRL_MEAS, 0x2E);
+	delay(5);
+	u_temp = ((uint16_t)_read(OUT_MSB) << 8) + (uint16_t)_read(OUT_LSB);
+	return u_temp;
+}
+
+/**
+ *	@function: getRawPressure
+ *	@summary: get out raw pressure data
+ *	@parameters: none
+ *	@return:
+ *		long: raw pressure data
+ */
+long BMP180::getRawPressure(){	
+	// u_pressure: uncompensated pressure
+	int32_t u_pressure = 0;
+	_write(CTRL_MEAS, 0x34 + (_oss << 6));
+	// TODO: delay depend on pressure oversampling parameter
+	// Check out _oss and set delay accordingly
+	delay(30);
+	u_pressure = ((uint32_t)_read(OUT_MSB) << 16 | \
+	              (uint32_t)_read(OUT_LSB) << 8 | \
+	              (uint32_t)_read(OUT_XLSB)) >> (8 - _oss);
+	return (long)u_pressure;
+}
 
 /**
  *	@function: getTemp
@@ -195,15 +228,10 @@ PARAMETERS BMP180::getParameters(){
  *	@return:
  *		float: computed temperature
  */
-float BMP180::getTemp(){
-	// u_temp: uncompensated temperature
-	long u_temp = 0;
-	_write(CTRL_MEAS, 0x2E);
-	delay(5);
-	u_temp = ((uint16_t)_read(OUT_MSB) << 8) + (uint16_t)_read(OUT_LSB);
-	
+long BMP180::getTemp(){
+	long u_temp = getRawTemp();	// read raw uncompensated temp. data
 	#ifdef DEBUG
-		u_temp = 27898;
+	u_temp = 27898;
 	#endif
 	
 	_param.x1 = (long)((u_temp - _param.ac6) * _param.ac5) >> 15;
@@ -223,7 +251,7 @@ float BMP180::getTemp(){
 
 /**
  *	@function: getPressure
- 	*@summary: read and compute the pressure
+ *	@summary: read and compute the pressure
  *		Pressure computation procedure:
  *			UP: uncompensated pressure
  *			B6 = B5 - 4000
@@ -255,14 +283,13 @@ float BMP180::getTemp(){
  *	@return:
  *		float: computed pressure
  */
-float BMP180::getPressure(){
-	// u_pressure: uncompensated pressure
-	long u_pressure = 0;
-	_write(CTRL_MEAS, 0x34 + (_oss << 6));
-	delay(30);
-	u_pressure = ((uint32_t)_read(OUT_MSB) << 16 | \
-	             (uint32_t)_read(OUT_LSB) << 8 | \
-	             (uint32_t)_read(OUT_XLSB)	) >> (8 - (uint8_t)_oss);
+long BMP180::getPressure(){
+	// read uncompensated pressure data
+	long u_pressure = getRawPressure(); 
+	// Calling this method update B5 with current temperature data
+	// Then the pressure can be get independantly of the temperature
+	// (without reading temperature in advance)
+	getTemp();
 	#ifdef DEBUG
 		u_pressure = 23843;
 	#endif
@@ -357,7 +384,7 @@ float BMP180::getAltitude(){
  *		pressure: pressure to set as reference
  *	@return: none
  */
-void BMP180::setReferencePressure(float pressure){
+void BMP180::setReferencePressure(long pressure){
 	_ref_pressure = pressure;
 }
 
@@ -368,7 +395,7 @@ void BMP180::setReferencePressure(float pressure){
  *		pressure: pressure to set as reference
  *	@return: none
  */
-float BMP180::getReferencePressure(){
+long BMP180::getReferencePressure(){
 	return _ref_pressure;
 }
 
@@ -384,8 +411,8 @@ float BMP180::getReferencePressure(){
  */
 bool BMP180::configure(uint8_t oss){
 	_oss = oss;
-	_buffer = _read(CTRL_MEAS);
-	_buffer = (_buffer & (0x3F)) | _oss;
-	_write(CTRL_MEAS, _buffer);
+//	_buffer = _read(CTRL_MEAS);
+//	_buffer = (_buffer & (0x3F)) | _oss;
+//	_write(CTRL_MEAS, _buffer);
 	return true;
 }

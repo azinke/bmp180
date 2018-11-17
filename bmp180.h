@@ -17,18 +17,8 @@
 #include <Arduino.h>
 #endif
 
-# define DEBUG
+// # define DEBUG
 #define WHOAMI 0x55
-
-/* Multiple is faster than divide */
-#define BMP180_1_16     ((float) 0.0625)
-#define BMP180_1_256    ((float) 0.00390625)
-#define BMP180_1_2048   ((float) 0.00048828125)
-#define BMP180_1_4096   ((float) 0.000244140625)
-#define BMP180_1_8192   ((float) 0.0001220703125)
-#define BMP180_1_32768  ((float) 0.000030517578125)
-#define BMP180_1_65536  ((float) 0.0000152587890625)
-#define BMP180_1_101325 ((float) 0.00000986923266726)
 
 // device 7-bit address
 #define ADDR 0x77
@@ -82,19 +72,17 @@ class BMP180{
 	public:
 		BMP180();
 		void begin();			// read calibration data out of the module's eeprom
-		float getTemp();			// read temperature
-		float getPressure();		// read pressure in hPa
+		long getTemp();			// read temperature
+		long getPressure();		// read pressure in hPa
 		float getAltitude();	// get out altitude from the sensor
 		PARAMETERS getParameters();
 		bool reset();			// perform a software reset
 		
-		void setReferencePressure(float pressure);		// set pressure reference for altitude computation
-		float getReferencePressure();		//get out the reference pressure
-		float readTemp(uint8_t unit);		// read temperature from memory
-		float readPressure(uint8_t uint);	// read pressure from memory
+		void setReferencePressure(long pressure);		// set pressure reference for altitude computation
+		long getReferencePressure();		//get out the reference pressure
 
-		uint16_t getRawTemp();		// get out raw temperature data
-		uint32_t getRawPressure();	// get out raw pressure data
+		long getRawTemp();		// get out raw temperature data
+		long getRawPressure();	// get out raw pressure data
 
 		
 		// configure oversampling ratio of the pressure measurement
