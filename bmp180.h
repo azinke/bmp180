@@ -99,7 +99,7 @@ class BMP180{
 		uint8_t _buffer;		// the definition of this reserve some space in memory for the buffer
 		long _temp;			// temperature
 		long _pressure;		// pressure
-		float _ref_pressure;	// reference pressure
+		long _ref_pressure;	// reference pressure
 		short _oss;			// pressure oversampling parameter
 		PARAMETERS _param;		// calibration paramters of the sensor
 

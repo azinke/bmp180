@@ -59,8 +59,8 @@ void BMP180::_write(uint8_t addr, uint8_t data){
 void BMP180::begin(){
 	// configure(1);			// oss = 1
 	_oss = 0;
-	_ref_pressure = getPressure();
 	_readParameters();		// read calibration data
+	_ref_pressure = getPressure();
 }
 
 /**
