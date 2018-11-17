@@ -59,6 +59,7 @@ void BMP180::_write(uint8_t addr, uint8_t data){
 void BMP180::begin(){
 	// configure(1);			// oss = 1
 	_oss = 0;
+	_ref_pressure = getPressure();
 	_readParameters();		// read calibration data
 }
 
@@ -367,6 +368,7 @@ long BMP180::getPressure(){
 /**
  *	@function: getAltitude
  *	@summary: read and compute the altitude out of the pressure
+ *			  with reference pressure set as sea level pressure
  *	@parameters: none
  *	@return:
  *		float: computed temperature
@@ -374,7 +376,20 @@ long BMP180::getPressure(){
 float BMP180::getAltitude(){
 	float pressure = getPressure();
 	// altitude in meter
-	return 44330 * (1 - pow(pressure/_ref_pressure, 1/5.255));
+	return 44330 * (1 - pow((float)(pressure/P0), 1/5.255));
+}
+
+/**
+ *	@function: getRelativeAltitude
+ *	@summary: read and compute the relative altitude out of the pressure
+ *	@parameters: none
+ *	@return:
+ *		float: computed temperature
+ */
+float BMP180::getRelativeAltitude(){
+	float pressure = getPressure();
+	// altitude in meter
+	return 44330 * (1 - pow((float)(pressure/_ref_pressure), 1/5.255));
 }
 
 /**

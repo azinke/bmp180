@@ -45,6 +45,9 @@
 #define OUT_LSB 0xF7
 #define OUT_XLSB 0xF8
 
+// sea level pressure
+#define P0 101325
+
 // Calibration parameters
 typedef struct {
 	short ac1;
@@ -75,6 +78,7 @@ class BMP180{
 		long getTemp();			// read temperature
 		long getPressure();		// read pressure in hPa
 		float getAltitude();	// get out altitude from the sensor
+		float getRelativeAltitude();
 		PARAMETERS getParameters();
 		bool reset();			// perform a software reset
 		
@@ -84,6 +88,7 @@ class BMP180{
 		long getRawTemp();		// get out raw temperature data
 		long getRawPressure();	// get out raw pressure data
 
+		long getSeaLevelPressure();	// get out sea level pressure
 		
 		// configure oversampling ratio of the pressure measurement
 		bool configure(uint8_t oss);
