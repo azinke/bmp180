@@ -31,7 +31,6 @@ Methods | Descriptions
 `long getPressure()` | read and compute the pressure measurement
 `float getAltitude()` | compute the altitude out of the pressure measurement based on sea level pressure.
 `float getRelativeAltitude()` | compute the altitude based on a reference pressure
-
 ` void setReferencePressure()` | set the reference pressure to compute the relative altitude
 `long getReferencePressure()` | read out the reference pressure
 `long getSeaLevelPressure()` | read out the sea level pressure which is used to compute absolute altitude
