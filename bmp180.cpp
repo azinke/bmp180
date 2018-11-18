@@ -53,14 +53,23 @@ void BMP180::_write(uint8_t addr, uint8_t data){
 /**
  *	@function: begin
  *	@summary: initialization of the sensor
- *	@parameters: none
+ *	@parameters:
+ *		enable_filter: enable or disable internal filter
+ *					   complementary filter is the default one
  *	@return: none
  */
-void BMP180::begin(){
+void BMP180::begin(bool enable_filter = true){
 	// configure(1);			// oss = 1
-	_oss = 0;
+	_oss = 0;	
 	_readParameters();		// read calibration data
+
+	// read initial pressure while filter is disabled
+	_enable_filter = false;
 	_ref_pressure = getPressure();
+	_pressure = _ref_pressure;
+	// configure filter
+	_enable_filter = enable_filter;
+	_alpha = 0.8;
 }
 
 /**
@@ -285,6 +294,7 @@ long BMP180::getTemp(){
  *		float: computed pressure
  */
 long BMP180::getPressure(){
+	long pressure;
 	// read uncompensated pressure data
 	long u_pressure = getRawPressure(); 
 	// Calling this method update B5 with current temperature data
@@ -344,9 +354,9 @@ long BMP180::getPressure(){
 	Serial.print("B7: ");
 	Serial.println(_param.b7);
 	#endif	
-	if(_param.b7 < 0x80000000) _pressure = (_param.b7 << 1)/_param.b4;
-	else _pressure = (_param.b7/_param.b4) << 1;
-	_param.x1 = (_pressure >> 8) * (_pressure >> 8);
+	if(_param.b7 < 0x80000000) pressure = (_param.b7 << 1)/_param.b4;
+	else pressure = (_param.b7/_param.b4) << 1;
+	_param.x1 = (pressure >> 8) * (pressure >> 8);
 	#ifdef DEBUG
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
@@ -356,12 +366,20 @@ long BMP180::getPressure(){
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
 	#endif	
-	_param.x2 = (-7357 * _pressure) >> 16;
+	_param.x2 = (-7357 * pressure) >> 16;
 	#ifdef DEBUG
 	Serial.print("X2: ");
 	Serial.println(_param.x2);
 	#endif	
-	_pressure = _pressure + ((_param.x1 + _param.x2 + 3791) >> 4);
+	pressure = pressure + ((_param.x1 + _param.x2 + 3791) >> 4);
+	
+	// Filtering pressure data
+	// pressure: new computed data
+	// _pressure: pressure previously computed
+	if(_enable_filter){
+		// low pass filter
+		_pressure = _alpha * _pressure + (1 - _alpha) * pressure;
+	}else _pressure = pressure;	
 	return _pressure;		// pressure in Pa
 }
 
@@ -430,4 +448,29 @@ bool BMP180::configure(uint8_t oss){
 //	_buffer = (_buffer & (0x3F)) | _oss;
 //	_write(CTRL_MEAS, _buffer);
 	return true;
+}
+
+/**
+ *	@function: enableFilter
+ *	@summary: enable or disable the built-in complementary filter
+ *	@parameters:
+ *		enable: true | false to enable or disable the complementary filter built-in
+ *	@return:
+ *		bool: true after good execution
+ */
+bool BMP180::enableFilter(bool enable){
+	_enale_filter = enable;
+	return true;
+}
+
+/**
+ *	@function: setAlpha
+ *	@summary: update the complementary filter parameter
+ *	@parameters:
+ *		alpha: new filter parameter
+ *	@return: none
+ */
+void BMP180::setAlpha(float alpha){
+	_alpha = alpha;
+	return;
 }

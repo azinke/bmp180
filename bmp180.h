@@ -74,7 +74,7 @@ typedef struct {
 class BMP180{
 	public:
 		BMP180();
-		void begin();			// read calibration data out of the module's eeprom
+		void begin(bool enable_filter);			// read calibration data out of the module's eeprom
 		long getTemp();			// read temperature
 		long getPressure();		// read pressure in hPa
 		float getAltitude();	// get out altitude from the sensor
@@ -94,6 +94,10 @@ class BMP180{
 		bool configure(uint8_t oss);
 		bool isBusy();			// check if the sensor is performing a conversion
 		bool isConnected();		// check if the sensor is well wired
+		
+		// Filter
+		bool enableFilter(bool enable);
+		void setAlpha(float alpha);
 
 	private:
 		uint8_t _buffer;		// the definition of this reserve some space in memory for the buffer
@@ -102,6 +106,10 @@ class BMP180{
 		long _ref_pressure;	// reference pressure
 		short _oss;			// pressure oversampling parameter
 		PARAMETERS _param;		// calibration paramters of the sensor
+		
+		/* Filter coonfiguration */
+		bool _enable_filter;
+		float _alpha;
 
 		/* private methods */
 		uint8_t _read(uint8_t addr);					// read a byte from the sensor
