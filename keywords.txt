@@ -1,0 +1,40 @@
+#######################################
+# Syntax Coloring Map for BMP180
+# by Kenneth AMOUSSOU
+# 	gitlab: @azinke
+# 	github: @azinke
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
+BMP180		KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+begin	KEYWORD2
+getTemp	KEYWORD2
+getPressure    KEYWORD2
+getAltitude    KEYWORD2
+getRelativeAltitude    KEYWORD2
+getParameters    KEYWORD2
+reset    KEYWORD2
+setReferencePressure   KEYWORD2
+getReferencePressure   KEYWORD2
+getRawTemp   KEYWORD2
+getRawPressure   KEYWORD2
+getSeaLevelPressure   KEYWORD2
+configure   KEYWORD2
+isConnected   KEYWORD2
+enableFilter   KEYWORD2
+setAlpha   KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+PARAMETERS	LITERAL1	Constants
+PO	LITERAL1	Constants	# Sea level pressure
+#INC	LITERAL1	Constants
