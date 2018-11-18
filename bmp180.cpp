@@ -69,7 +69,7 @@ void BMP180::begin(bool enable_filter = true){
 	_pressure = _ref_pressure;
 	// configure filter
 	_enable_filter = enable_filter;
-	_alpha = 0.8;
+	_alpha = 0.9;
 }
 
 /**
@@ -211,9 +211,10 @@ long BMP180::getRawPressure(){
 	// u_pressure: uncompensated pressure
 	int32_t u_pressure = 0;
 	_write(CTRL_MEAS, 0x34 + (_oss << 6));
-	// TODO: delay depend on pressure oversampling parameter
-	// Check out _oss and set delay accordingly
-	delay(30);
+	if(_oss == 0) delay(5);
+	else if(_oss == 1) delay(8);
+	else if(_oss == 2) delay(14);
+	else delay(26);
 	u_pressure = ((uint32_t)_read(OUT_MSB) << 16 | \
 	              (uint32_t)_read(OUT_LSB) << 8 | \
 	              (uint32_t)_read(OUT_XLSB)) >> (8 - _oss);
@@ -459,7 +460,7 @@ bool BMP180::configure(uint8_t oss){
  *		bool: true after good execution
  */
 bool BMP180::enableFilter(bool enable){
-	_enale_filter = enable;
+	_enable_filter = enable;
 	return true;
 }
 
