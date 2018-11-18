@@ -5,7 +5,7 @@ BMP180 bmp;
 void setup(){
 	Serial.begin(9600);
 	Serial.println("BMP180 - Digital pressure sensor");
-	bmp.begin();
+	bmp.begin(true);
 	while(!bmp.isConnected()){
 		Serial.println("sensor not found !");
 	}
