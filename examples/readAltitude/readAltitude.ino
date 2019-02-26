@@ -4,7 +4,7 @@ BMP180 bmp;
 
 void setup(){
 	Serial.begin(9600);
-	bmp.begin(false);
+	bmp.begin(true);
 }
 
 void loop(){
