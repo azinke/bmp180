@@ -59,8 +59,8 @@ void BMP180::_write(uint8_t addr, uint8_t data){
  *	@return: none
  */
 void BMP180::begin(bool enable_filter = true){
-	// configure(1);			// oss = 1
-	_oss = 0;	
+	configure(2);			// oss = 2
+	//_oss = 0;	
 	_readParameters();		// read calibration data
 
 	// read initial pressure while filter is disabled
@@ -69,7 +69,7 @@ void BMP180::begin(bool enable_filter = true){
 	_pressure = _ref_pressure;
 	// configure filter
 	_enable_filter = enable_filter;
-	_alpha = 0.9;
+	_alpha = 0.98; 
 }
 
 /**
@@ -210,7 +210,7 @@ long BMP180::getRawTemp(){
 long BMP180::getRawPressure(){	
 	// u_pressure: uncompensated pressure
 	int32_t u_pressure = 0;
-	_write(CTRL_MEAS, 0x34 + (_oss << 6));
+	_write(CTRL_MEAS, 0x34 | (_oss << 6));
 	if(_oss == 0) delay(5);
 	else if(_oss == 1) delay(8);
 	else if(_oss == 2) delay(14);
@@ -297,7 +297,13 @@ long BMP180::getTemp(){
 long BMP180::getPressure(){
 	long pressure;
 	// read uncompensated pressure data
+    // read five times raw pressure and then compute  the mean
 	long u_pressure = getRawPressure(); 
+	u_pressure += getRawPressure(); 
+	u_pressure += getRawPressure(); 
+	u_pressure += getRawPressure(); 
+	u_pressure += getRawPressure(); 
+    u_pressure /= 5;
 	// Calling this method update B5 with current temperature data
 	// Then the pressure can be get independantly of the temperature
 	// (without reading temperature in advance)
@@ -395,7 +401,7 @@ long BMP180::getPressure(){
 float BMP180::getAltitude(){
 	float pressure = getPressure();
 	// altitude in meter
-	return 44330 * (1 - pow((float)(pressure/P0), 1/5.255));
+	return 44330.0 * (1.0 - pow((float)(pressure/P0), 1.0/5.255));
 }
 
 /**
@@ -408,7 +414,7 @@ float BMP180::getAltitude(){
 float BMP180::getRelativeAltitude(){
 	float pressure = getPressure();
 	// altitude in meter
-	return 44330 * (1 - pow((float)(pressure/_ref_pressure), 1/5.255));
+	return 44330.0 * (1.0 - pow((float)(pressure/_ref_pressure), 1.0/5.255));
 }
 
 /**

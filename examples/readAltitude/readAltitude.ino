@@ -4,7 +4,7 @@ BMP180 bmp;
 
 void setup(){
 	Serial.begin(9600);
-	bmp.begin(true);
+	bmp.begin(false);
 }
 
 void loop(){
@@ -23,6 +23,8 @@ void loop(){
 	Serial.print("Relative altitude: ");
 	Serial.print(bmp.getRelativeAltitude(),3);
 	Serial.println(" m");
+	
+	Serial.println();
 
 	delay(500);
 }
