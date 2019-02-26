@@ -69,7 +69,7 @@ void BMP180::begin(bool enable_filter = true){
 	_pressure = _ref_pressure;
 	// configure filter
 	_enable_filter = enable_filter;
-	_alpha = 0.98; 
+	_alpha = 0.85; 
 }
 
 /**
@@ -299,11 +299,6 @@ long BMP180::getPressure(){
 	// read uncompensated pressure data
     // read five times raw pressure and then compute  the mean
 	long u_pressure = getRawPressure(); 
-	u_pressure += getRawPressure(); 
-	u_pressure += getRawPressure(); 
-	u_pressure += getRawPressure(); 
-	u_pressure += getRawPressure(); 
-    u_pressure /= 5;
 	// Calling this method update B5 with current temperature data
 	// Then the pressure can be get independantly of the temperature
 	// (without reading temperature in advance)
@@ -450,7 +445,8 @@ long BMP180::getReferencePressure(){
  *		bool: true when configuration done with success
  */
 bool BMP180::configure(uint8_t oss){
-	_oss = oss;
+    if(oss > 3) return false;
+    _oss = oss;
 //	_buffer = _read(CTRL_MEAS);
 //	_buffer = (_buffer & (0x3F)) | _oss;
 //	_write(CTRL_MEAS, _buffer);
