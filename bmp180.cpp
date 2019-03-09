@@ -14,7 +14,7 @@
 BMP180::BMP180(){
 	// TODO: Check out what could be done during instantiation
 	Wire.begin();
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	    Serial.println("Init ...");
 	#endif
 }
@@ -91,7 +91,7 @@ void BMP180::_readParameters(){
 	_param.mc = (short)((uint16_t)_read(MC) << 8 | _read(MC + 1));
 	_param.md = (short)((uint16_t)_read(MD) << 8 | _read(MD + 1));
 	
-	#ifdef DEBUG
+	#if BMP_BMP_DEBUG == 0x01
 	// Datasheet data
 	_param.ac1 = 408;
 	_param.ac2 = -72;
@@ -151,7 +151,7 @@ void BMP180::_readParameters(){
  */
 bool BMP180::isConnected(){
 	if(_read(ID) == WHOAMI){
-	    #ifdef DEBUG
+	    #if BMP_DEBUG == 0x01
 	        Serial.println("Connected! ...");
 	    #endif
 	    return true;
@@ -241,14 +241,14 @@ long BMP180::getRawPressure(){
  */
 long BMP180::getTemp(){
 	long u_temp = getRawTemp();	// read raw uncompensated temp. data
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	u_temp = 27898;
 	#endif
 	
 	_param.x1 = (long)((u_temp - _param.ac6) * _param.ac5) >> 15;
 	_param.x2 = ((long)_param.mc << 11)/(_param.x1 + _param.md);
 	_param.b5 = (long)(_param.x1 + _param.x2);
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
 	Serial.print("X2: ");
@@ -303,73 +303,73 @@ long BMP180::getPressure(){
 	// Then the pressure can be get independantly of the temperature
 	// (without reading temperature in advance)
 	getTemp();
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 		u_pressure = 23843;
 	#endif
 	_param.b6 = _param.b5 - 4000;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("B6: ");
 	Serial.println(_param.b6);
 	#endif	
 	_param.x1 = (_param.b2 * ((_param.b6 * _param.b6) >> 12)) >> 11;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
 	#endif	
 	_param.x2 = (_param.ac2 * _param.b6) >> 11;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X2: ");
 	Serial.println(_param.x2);
 	#endif	
 	_param.x3 = _param.x1 + _param.x2;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X3: ");
 	Serial.println(_param.x3);
 	#endif	
 	_param.b3 = (((_param.ac1 * 4 + _param.x3) << _oss) + 2) >> 2;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("B3: ");
 	Serial.println(_param.b3);
 	#endif	
 	_param.x1 = (_param.ac3 * _param.b6) >> 13;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
 	#endif	
 	_param.x2 = (_param.b1*((_param.b6*_param.b6) >> 12)) >> 16;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X2: ");
 	Serial.println(_param.x2);
 	#endif	
 	_param.x3 = ((_param.x1+_param.x2) + 2) >> 2;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X3: ");
 	Serial.println(_param.x3);
 	#endif	
 	_param.b4 = (_param.ac4 * (unsigned long)(_param.x3 + 32768)) >> 15;
-	#ifdef DEBUG
+	#ifdef BMP_DEBUG == 0x01
 	Serial.print("B4: ");
 	Serial.println(_param.b4);
 	#endif	
 	_param.b7 = ((unsigned long)u_pressure - _param.b3)*(50000 >> _oss);
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("B7: ");
 	Serial.println(_param.b7);
 	#endif	
 	if(_param.b7 < 0x80000000) pressure = (_param.b7 << 1)/_param.b4;
 	else pressure = (_param.b7/_param.b4) << 1;
 	_param.x1 = (pressure >> 8) * (pressure >> 8);
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
 	#endif	
 	_param.x1 = (_param.x1 * 3038) >> 16;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X1: ");
 	Serial.println(_param.x1);
 	#endif	
 	_param.x2 = (-7357 * pressure) >> 16;
-	#ifdef DEBUG
+	#if BMP_DEBUG == 0x01
 	Serial.print("X2: ");
 	Serial.println(_param.x2);
 	#endif	
