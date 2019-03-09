@@ -17,7 +17,7 @@
 #include <Arduino.h>
 #endif
 
-#define DEBUG   0x01
+#define DEBUG   0x00
 #define WHOAMI  0x55
 
 // device 7-bit address
