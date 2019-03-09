@@ -91,7 +91,7 @@ void BMP180::_readParameters(){
 	_param.mc = (short)((uint16_t)_read(MC) << 8 | _read(MC + 1));
 	_param.md = (short)((uint16_t)_read(MD) << 8 | _read(MD + 1));
 	
-	#if BMP_BMP_DEBUG == 0x01
+	#if BMP_DEBUG == 0x01
 	// Datasheet data
 	_param.ac1 = 408;
 	_param.ac2 = -72;
@@ -347,7 +347,7 @@ long BMP180::getPressure(){
 	Serial.println(_param.x3);
 	#endif	
 	_param.b4 = (_param.ac4 * (unsigned long)(_param.x3 + 32768)) >> 15;
-	#ifdef BMP_DEBUG == 0x01
+	#if BMP_DEBUG == 0x01
 	Serial.print("B4: ");
 	Serial.println(_param.b4);
 	#endif	
