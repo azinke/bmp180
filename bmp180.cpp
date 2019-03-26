@@ -13,7 +13,7 @@
  */
 BMP180::BMP180(){
 	// TODO: Check out what could be done during instantiation
-	Wire.begin();
+	
 	#if BMP_DEBUG == 0x01
 	    Serial.println("Init ...");
 	#endif
@@ -31,7 +31,11 @@ uint8_t BMP180::_read(uint8_t addr){
 	Wire.beginTransmission(ADDR);		// use the 7-bits address
 	Wire.write(addr);
 	Wire.endTransmission(false);
+#ifdef __STM32F1__
+    Wire.requestFrom(ADDR, 1);
+#else
 	Wire.requestFrom(ADDR, 1, true);
+#endif
 	return Wire.read();
 }
 
@@ -59,13 +63,22 @@ void BMP180::_write(uint8_t addr, uint8_t data){
  *	@return: none
  */
 void BMP180::begin(bool enable_filter = true){
+    Wire.setClock(400000);
+    Wire.begin();
 	configure(2);			// oss = 2
 	//_oss = 0;	
 	_readParameters();		// read calibration data
 
 	// read initial pressure while filter is disabled
 	_enable_filter = false;
-	_ref_pressure = getPressure();
+	_ref_pressure += getPressure();
+	delay(10);
+	_enable_filter = true;
+	for(uint8_t i = 0; i < 200; i++){
+	    _ref_pressure += getPressure();
+	    delay(10);
+	}
+	_ref_pressure /= 201;
 	_pressure = _ref_pressure;
 	// configure filter
 	_enable_filter = enable_filter;
