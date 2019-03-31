@@ -75,7 +75,7 @@ class BMP180{
 	public:
 		BMP180();
 		void begin(bool enable_filter);			// read calibration data out of the module's eeprom
-		long getTemp();			// read temperature
+		float getTemp();			// read temperature
 		long getPressure();		// read pressure in hPa
 		float getAltitude();	// get out altitude from the sensor
 		float getRelativeAltitude();
@@ -105,6 +105,7 @@ class BMP180{
 		long _pressure;		// pressure
 		long _ref_pressure;	// reference pressure
 		short _oss;			// pressure oversampling parameter
+		uint32_t _timer;    // timer to get new temperature data to compute pressure
 		PARAMETERS _param;		// calibration paramters of the sensor
 		
 		/* Filter coonfiguration */

@@ -65,24 +65,21 @@ void BMP180::_write(uint8_t addr, uint8_t data){
 void BMP180::begin(bool enable_filter = true){
     Wire.setClock(400000);
     Wire.begin();
-	configure(2);			// oss = 2
+	configure(3);			// oss = 3
 	//_oss = 0;	
 	_readParameters();		// read calibration data
-
+    // read temperature
+	getTemp();
+	// init timer
+	_timer = millis();
 	// read initial pressure while filter is disabled
 	_enable_filter = false;
-	_ref_pressure += getPressure();
-	delay(10);
-	_enable_filter = true;
-	for(uint8_t i = 0; i < 200; i++){
-	    _ref_pressure += getPressure();
-	    delay(10);
-	}
-	_ref_pressure /= 201;
+	_ref_pressure = getPressure();
 	_pressure = _ref_pressure;
 	// configure filter
 	_enable_filter = enable_filter;
-	_alpha = 0.85; 
+	_alpha = 0.9;
+	
 }
 
 /**
@@ -208,7 +205,7 @@ long BMP180::getRawTemp(){
 	// u_temp: uncompensated temperature
 	long u_temp = 0;
 	_write(CTRL_MEAS, 0x2E);
-	delay(5);
+	delay(10);
 	u_temp = ((uint16_t)_read(OUT_MSB) << 8) + (uint16_t)_read(OUT_LSB);
 	return u_temp;
 }
@@ -225,9 +222,9 @@ long BMP180::getRawPressure(){
 	int32_t u_pressure = 0;
 	_write(CTRL_MEAS, 0x34 | (_oss << 6));
 	if(_oss == 0) delay(5);
-	else if(_oss == 1) delay(8);
-	else if(_oss == 2) delay(14);
-	else delay(26);
+	else if(_oss == 1) delay(30);
+	else if(_oss == 2) delay(50);
+	else delay(100);
 	u_pressure = ((uint32_t)_read(OUT_MSB) << 16 | \
 	              (uint32_t)_read(OUT_LSB) << 8 | \
 	              (uint32_t)_read(OUT_XLSB)) >> (8 - _oss);
@@ -252,7 +249,7 @@ long BMP180::getRawPressure(){
  *	@return:
  *		float: computed temperature
  */
-long BMP180::getTemp(){
+float BMP180::getTemp(){
 	long u_temp = getRawTemp();	// read raw uncompensated temp. data
 	#if BMP_DEBUG == 0x01
 	u_temp = 27898;
@@ -315,7 +312,7 @@ long BMP180::getPressure(){
 	// Calling this method update B5 with current temperature data
 	// Then the pressure can be get independantly of the temperature
 	// (without reading temperature in advance)
-	getTemp();
+	if(millis() - _timer >= 1000){ getTemp(); _timer = millis(); }
 	#if BMP_DEBUG == 0x01
 		u_pressure = 23843;
 	#endif
